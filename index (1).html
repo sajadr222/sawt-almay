@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صوت المي</title>
+<meta name="claude:search" content="نموذج أولي لتطبيق يساعد على تحديد أماكن فحص تسريب المياه من الصوت. يرفع المستخدم تسجيلًا ويرى تحليلًا أوليًا، ويرتّب نقاط الفحص، ويسجّل بلاغًا. تصميم عربي بالأزرق الفاتح.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
+<style>
+:root{--bg:#eef8fe;--card:#fff;--ink:#0d3450;--mut:#557a93;--line:#cfe8f7;--blue:#38aee8;--deep:#0a6fa8;--soft:#dcf1fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 'IBM Plex Sans Arabic',system-ui,sans-serif;padding-bottom:250px}
+.wrap{max-width:760px;margin:auto;padding:16px}
+h1,h2,h3{margin:0 0 8px;line-height:1.35}h2{font-size:1.25rem}h3{font-size:1.02rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.mut{color:var(--mut);font-size:.9rem}
+button,.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:12px;padding:10px 16px;cursor:pointer;display:inline-block}
+.pri{background:var(--deep);border-color:var(--deep);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,textarea{font:inherit;width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);margin:4px 0 12px;background:#fff;color:var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+nav{position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:8px}
+nav button{flex:1;max-width:180px;background:transparent;border:0;color:var(--mut);padding:10px 4px}
+nav button[aria-current=page]{background:var(--soft);color:var(--deep)}
+section[hidden],[hidden]{display:none!important}
+body{background:linear-gradient(#e3f4fd,#f6fbff 320px) fixed;padding-bottom:190px}
+.card{box-shadow:0 4px 16px #0a6fa814}
+button,.btn{transition:transform .1s}button:active,.btn:active{transform:scale(.97)}
+nav{gap:2px;padding:6px;z-index:3}nav button{display:flex;flex-direction:column;align-items:center;font-size:.8rem;line-height:1.4;padding:6px 2px}nav button span{font-size:1.25rem}
+body{background:#eaf7fe}
+body::before,body::after{content:"";position:fixed;left:0;right:0;z-index:-1;pointer-events:none}
+body::before{top:0;bottom:0;background:
+radial-gradient(circle at 8% 14%,#fff 0 22px,#fff0 23px),
+radial-gradient(circle at 93% 30%,#ffffffcc 0 34px,#fff0 35px),
+radial-gradient(circle at 6% 55%,#bfe6fb99 0 46px,#bfe6fb00 47px),
+radial-gradient(circle at 95% 68%,#fff 0 16px,#fff0 17px),
+radial-gradient(circle at 88% 8%,#bfe6fb99 0 60px,#bfe6fb00 61px),
+linear-gradient(170deg,#c9ecfd,#eaf7fe 40%,#f8fcff 65%,#dbf1fd)}
+body::after{bottom:68px;height:260px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cpath fill='%23bfe6fb' fill-opacity='.55' d='M0 80Q50 40 100 80T200 80T300 80T400 80V300H0Z'/%3E%3Cpath fill='%2396d6f8' fill-opacity='.4' d='M0 130Q50 165 100 130T200 130T300 130T400 130V300H0Z'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+body #buddy{background:none}
+#buddy::before{content:"";position:absolute;inset:40px 0 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 52' preserveAspectRatio='none'%3E%3Cpath fill='%23a9defa' d='M0 16Q25 0 50 16T100 16T150 16T200 16T250 16T300 16T350 16T400 16V52H0Z'/%3E%3Cpath fill='%237fcdf6' d='M0 34Q25 20 50 34T100 34T150 34T200 34T250 34T300 34T350 34T400 34V52H0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.steps{display:grid;gap:8px;margin-bottom:14px}.step{display:flex;gap:12px;align-items:center;text-align:start;background:#fff;font-weight:400;line-height:1.5}
+.step b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair div{display:grid;gap:8px}
+button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:var(--deep);color:#fff}
+button:hover:not(:disabled){filter:brightness(.97)}
+.bar i{transition:width .6s ease}summary{cursor:pointer;color:var(--deep);font-weight:600;margin-bottom:8px}
+.legend{display:flex;justify-content:space-between;gap:6px;font-size:.78rem;color:var(--mut);margin-top:4px}
+section:not([hidden]){animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+#toast{position:fixed;top:12px;left:50%;translate:-50% 0;background:var(--ink);color:#fff;border-radius:99px;padding:8px 18px;z-index:5;white-space:nowrap}
+body{font-family:'Tajawal',system-ui,sans-serif;font-size:17px}
+body::before{background:linear-gradient(180deg,#d6f0fd,#f3faff 45%,#e6f5fe)}
+body::after{opacity:.5}
+header h1{font-weight:800;font-size:1.7rem}header .mut{background:#fff;border-radius:99px;padding:2px 12px}
+h2,h3{font-weight:800}
+.card{border:0;border-radius:24px;box-shadow:0 10px 30px #0a6fa81a}
+button,.btn{border-radius:16px;border-color:transparent}
+.pri{background:linear-gradient(135deg,#1896d6,#0a6fa8);box-shadow:0 6px 14px #0a6fa840}
+body .card.hero{position:relative;overflow:hidden;background:linear-gradient(145deg,#0a6fa8,#1d9bdc 70%,#4fc0ee);color:#fff;padding:24px 22px 62px}
+body .hero h2{font-size:1.75rem}.hero button{background:#fff;color:var(--deep);position:relative;z-index:1}
+.pill{display:inline-block;background:#ffffff2e;border-radius:99px;padding:3px 14px;font-size:.85rem;margin-bottom:10px}
+.waves{position:absolute;left:0;bottom:0;width:100%;height:60px}
+.stat{grid-template-columns:1fr 1fr!important;gap:12px}.stat .card{text-align:center;padding:16px 10px}.stat p{margin:0;font-size:.82rem}
+.ring{width:104px;height:104px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--deep) calc(var(--p)*1%),var(--soft) 0)}
+.ring span{width:80px;height:80px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.6rem;font-weight:800;color:var(--deep)}
+.step{border-radius:18px;box-shadow:0 6px 18px #0a6fa814}.step b{border-radius:12px;background:linear-gradient(135deg,#4fc0ee,#0a6fa8)}
+nav{border:0;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px #0a6fa826}
+nav button span{line-height:0;margin-bottom:3px}nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{background:var(--soft);box-shadow:none}
+input,select{border-radius:14px}
+.tool{padding:4px 12px;background:var(--card);font-size:.9rem;min-width:44px}
+html[lang=en] #bubble{direction:ltr}
+html[data-mode=dark]{color-scheme:dark;--bg:#071a2b;--card:#0f2a42;--ink:#e6f4fd;--mut:#9fc0d8;--line:#23496a;--deep:#7fd0f7;--soft:#1a3d5c}
+html[data-mode=dark] body{background:#071a2b}
+html[data-mode=dark] body::before{background:linear-gradient(180deg,#0b2740,#071a2b 50%,#0a2338)}
+html[data-mode=dark] body::after{opacity:.15}
+html[data-mode=dark] :is(header .mut,nav,#bubble,.step,input,select,.ring span){background:var(--card)}
+html[data-mode=dark] canvas{background:#e3f4fd}
+html[data-mode=dark] :is(.pri,.hi,.step b,button[aria-pressed=true]:not(.tool),#toast){color:#fff}
+html[data-mode=dark] :is(.hi,button[aria-pressed=true]:not(.tool)){background:#0a6fa8}
+html[data-mode=dark] #toast{background:#0a6fa8}
+html[data-mode=dark] body .hero button{background:#fff;color:#0a6fa8}
+html[data-mode=dark] body .card.hero{background:linear-gradient(145deg,#08496f,#0f6c9e 70%,#1b86b8)}
+html[data-mode=dark] body #buddy::before{opacity:.3}
+@media (max-width:430px){header h1{font-size:1.3rem}header .mut{font-size:.72rem;padding:1px 8px}.tool{padding:3px 8px;min-width:38px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="row" style="justify-content:space-between;margin-bottom:12px">
+<h1 style="color:var(--deep);margin:0">💧 صوت المي</h1>
+<div class="row" style="gap:6px"><span class="mut">نموذج أولي</span><button id="lang" class="tool" data-noi18n>EN</button><button id="theme" class="tool" aria-label="الوضع الليلي" aria-pressed="false">🌙</button></div>
+</header>
+
+<section id="home">
+<style>
+.hero{background:linear-gradient(160deg,#bfe7fc,#e9f7ff)}
+.hero h2{font-size:1.55rem}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.stat .card{margin:0}.num{font-size:2.6rem;font-weight:700;color:var(--deep)}
+.bar{height:10px;border-radius:9px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+</style>
+<div class="card hero"><span class="pill">كشف التسريب من الصوت</span>
+<h2>أكثر من ثلث المي بالضفة بتضيع قبل ما توصل للناس</h2>
+<p>جزء منها بيتسرّب تحت الأرض. «صوت المي» بيساعد البلدية تعرف وين تفحص أول.</p>
+<button data-go="check">افحصوا تسجيل ←</button>
+<svg class="waves" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30Q50 0 100 30T200 30T300 30T400 30V60H0Z" fill="#fff" opacity=".18"/><path d="M0 42Q50 18 100 42T200 42T300 42T400 42V60H0Z" fill="#fff" opacity=".28"/></svg></div>
+<div class="stat">
+<div class="card"><div class="ring" style="--p:36.5"><span>37%</span></div><h3>الضفة الغربية</h3><p class="mut">فاقد 54.9 من 150.4 مليون م³</p></div>
+<div class="card"><div class="ring" style="--p:41.4"><span>41%</span></div><h3>محافظة جنين</h3><p class="mut">فاقد 6.3 من 15.2 مليون م³</p></div>
+</div>
+<p class="mut">المصدر: الإحصاء الفلسطيني وسلطة المياه، بيانات 2023. الفاقد بيشمل التسريب والسرقات وأخطاء العدادات، مش التسريب لحاله.</p>
+<h3>من وين أبدأ؟</h3>
+<div class="steps"><button class="step" data-go="train"><b>1</b><span><strong>درّبوا الموديل</strong><br>ارفعوا تسجيلات معروفة</span></button>
+<button class="step" data-go="check"><b>2</b><span><strong>افحصوا تسجيل</strong><br>وشوفوا المؤشر</span></button>
+<button class="step" data-go="list"><b>3</b><span><strong>رتّبوا الفحص</strong><br>الأخطر أولًا</span></button></div>
+<div class="card"><h3>🎮 لعبة: وين التسريب؟</h3><p class="mut">اسمعوا الصوتين واختاروا. الأصوات مولّدة للتوضيح، مش تسجيلات حقيقية.</p>
+<div class="pair"><div><button data-play="0">▶ صوت أ</button><button class="pri" data-pick="0">التسريب هون</button></div>
+<div><button data-play="1">▶ صوت ب</button><button class="pri" data-pick="1">التسريب هون</button></div></div>
+<p id="gmsg" role="status"></p><div class="row" style="justify-content:space-between"><span class="mut" id="gscore">النتيجة: 0 من 0</span><button id="gnext">جولة جديدة</button></div></div>
+</section>
+
+<section id="check" hidden>
+<style>canvas{width:100%;height:170px;border-radius:12px;background:#e3f4fd;direction:ltr}.score{font-size:2.2rem;font-weight:700}audio{width:100%}</style>
+<div class="card"><h2>فحص تسجيل</h2>
+<p>ارفعوا صوت أو جرّبوا عيّنة، وبيطلع رقم من 100. كل ما علي، الاشتباه أكبر.</p><details><summary>كيف بينحسب الرقم؟</summary><p class="mut" id="mode">المؤشر هون قاعدة حسابية بسيطة (ثبات الصوت وتركّزه بين 100 و2500 هرتز)، <b>مش موديل ذكاء اصطناعي مدرّب</b>، وما بيأكد وجود تسريب. صوت مضخة أو سيارة أو مي ماشية عادي ممكن يخدعه.</p></details>
+<div class="row"><label class="btn pri">ارفع أو سجّل صوت<input type="file" id="file" accept="audio/*,.raw" hidden></label>
+<button id="sLeak">عيّنة مصطنعة: شبيهة بتسريب</button><button id="sCalm">عيّنة مصطنعة: هدوء وضجة متقطعة</button></div>
+<p id="msg" class="mut" role="status"></p></div>
+<div class="card" id="res" hidden>
+<div class="row" style="justify-content:space-between"><div><div class="mut" id="kind">مؤشر الاشتباه التجريبي</div><div class="score" id="score"></div></div><h3 id="verdict"></h3></div>
+<div class="bar"><i id="meter"></i></div>
+<div class="legend"><span>أقل من 40: ضعيف</span><span>40 إلى 64: مش واضح</span><span>65+: افحصوا</span></div><p class="mut" id="detail"></p>
+<audio id="player" controls></audio>
+<p class="mut">خريطة الترددات (الزمن من اليسار لليمين، من 0 إلى 4000 هرتز)</p><canvas id="spec" width="600" height="170"></canvas>
+<label for="place">مكان التسجيل</label><input id="place" placeholder="مثال: محبس الشارع الرئيسي">
+<button class="pri" id="save">أضف للأولويات</button></div>
+</section>
+
+<section id="train" hidden>
+<div class="card"><h2>درّب الموديل على تسجيلاتك</h2>
+<p class="mut">اكتبوا اسم الموقع، وبعدين ارفعوا تسجيلاته حسب نوعها. لازم على الأقل 5 تسجيلات من كل نوع. ليكون الاختبار صادق، بدك موقعين مختلفين على الأقل لكل نوع. التسجيلات ما بتطلع من جهازك، وبينحفظ منها أرقام الترددات بس.</p>
+<label for="site">اسم الموقع</label><input id="site" placeholder="مثال: محبس 1">
+<div class="row"><label class="btn pri">تسجيلات فيها تسريب مؤكد<input type="file" class="tr" data-y="1" accept="audio/*" multiple hidden></label>
+<label class="btn">تسجيلات بدون تسريب<input type="file" class="tr" data-y="0" accept="audio/*" multiple hidden></label></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+<h3>داتا المختبر (Hydrophone)</h3>
+<p class="mut">لداتا Dataset of Leak Simulations: اختاروا كل ملفات ‎.raw‎ من مجلد Hydrophone مرة وحدة. التطبيق بيعرف «تسريب» أو «سليم» من اسم الملف، وما بدها اسم موقع.</p>
+<label class="btn pri">ارفعوا ملفات ‎.raw<input type="file" id="lab" accept=".raw" multiple hidden></label>
+<p id="tmsg" role="status"></p></div>
+<div class="card"><h3>بياناتك</h3><p id="counts"></p><p class="mut" id="need"></p><div class="mut">تسريب</div><div class="bar"><i id="p1" style="width:0"></i></div><div class="mut">بدون تسريب</div><div class="bar"><i id="p0" style="width:0;margin-bottom:0"></i></div><br><div id="sites" class="mut"></div>
+<div class="row"><button class="pri" id="fit">درّب واختبر</button><button id="wipe">امسح البيانات والموديل</button></div>
+<p id="result" role="status"></p></div>
+</section>
+
+<section id="list" hidden>
+<style>.item{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.tag{border-radius:99px;padding:2px 12px;background:var(--soft);font-size:.85rem;font-weight:600}.hi{background:#0a6fa8;color:#fff}.done{opacity:.55}</style>
+<h2>وين نفحص أول</h2><p class="mut">النقاط المعلّمة «تجريبي» أمثلة مخترعة للعرض. الترتيب حسب المؤشر، والبلاغات بدون تسجيل بتيجي بمؤشر 50.</p>
+<div class="row" style="margin-bottom:10px"><button data-f="all" aria-pressed="true">الكل</button><button data-f="open" aria-pressed="false">لسا</button><button data-f="done" aria-pressed="false">تم فحصها</button></div>
+<p class="mut" id="prog"></p><div class="bar" style="margin-bottom:12px"><i id="progbar"></i></div><div id="items"></div>
+</section>
+
+<section id="report" hidden>
+<div class="card"><h2>بلاغ من مواطن</h2>
+<p class="mut">تجربة فقط: البلاغ بينحفظ على هذا الجهاز وما بينبعت لأي بلدية.</p>
+<form id="form"><label for="where">المكان</label><input id="where" required>
+<label for="what">شو ملاحظ؟</label><select id="what"><option value="مي طالعة على الشارع">مي طالعة على الشارع</option><option value="ضغط ضعيف بالبيت">ضغط ضعيف بالبيت</option><option value="صوت مي تحت الأرض">صوت مي تحت الأرض</option></select>
+<button class="pri">سجّل البلاغ</button></form><p id="ok" role="status"></p></div>
+</section>
+</div>
+
+<style>
+#buddy{position:fixed;bottom:68px;left:0;right:0;height:92px;direction:ltr;z-index:2;background:linear-gradient(#f6fbff00,#d8effc 35%,#c6e8fb);pointer-events:none}
+#buddy button{pointer-events:auto}
+#walker{position:absolute;bottom:2px;left:8px;width:72px;height:86px;cursor:pointer;padding:0;border:0;background:none;animation:walk 18s linear infinite alternate}
+#walker svg{width:100%;height:100%;overflow:visible}
+@keyframes walk{to{left:calc(100% - 80px)}}
+.body{animation:bob .5s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes bob{to{transform:translateY(-4px) rotate(3deg)}}
+.leg{animation:step .5s ease-in-out infinite alternate}.leg.r{animation-direction:alternate-reverse}
+@keyframes step{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+.eye{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+#buddy.stop #walker,#buddy.stop .body,#buddy.stop .leg{animation-play-state:paused}
+#bubble{pointer-events:auto;position:absolute;bottom:96px;font-size:.92rem;left:12px;right:12px;max-width:420px;margin:auto;direction:rtl;background:#fff;border:2px solid var(--blue);border-radius:18px;padding:10px 14px;box-shadow:0 6px 20px #0a6fa833}
+#bubble p{margin:0 0 8px}#bubble button{padding:4px 12px;font-size:.85rem}
+.arm{transform-origin:14px 80px;animation:wave 1s ease-in-out infinite alternate}@keyframes wave{to{transform:rotate(25deg)}}
+#buddy.stop .arm{animation-play-state:running}
+#call{position:fixed;bottom:84px;left:10px;z-index:2}
+@media (prefers-reduced-motion:reduce){#walker,#walker *{animation:none!important}}
+</style>
+<div id="buddy">
+<div id="bubble" role="status"><p id="tip"></p><div class="row"><button id="next">معلومة ثانية</button><button id="close">تمام</button><button id="bye">خبّي قطّور</button></div></div>
+<button id="walker" aria-label="قطّور، اكبس لمعلومة">
+<svg viewBox="0 0 100 126" aria-hidden="true"><defs><linearGradient id="drop" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b9e9ff"/><stop offset="1" stop-color="#4bbcf0"/></linearGradient></defs>
+<g class="leg"><path d="M38 100v16h-8" fill="none" stroke="#0a6fa8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="leg r"><path d="M62 100v16h8" fill="none" stroke="#0a6fa8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="body"><path class="arm" d="M16 80Q2 76 0 62" fill="none" stroke="#0a6fa8" stroke-width="6" stroke-linecap="round"/><path d="M84 80q12 4 13 16" fill="none" stroke="#0a6fa8" stroke-width="6" stroke-linecap="round"/><path d="M50 4C62 28 88 50 88 72a38 36 0 0 1-76 0C12 50 38 28 50 4Z" fill="url(#drop)" stroke="#0a6fa8" stroke-width="4"/>
+<ellipse cx="30" cy="58" rx="6" ry="11" fill="#fff" opacity=".6" transform="rotate(30 30 58)"/>
+<g class="eye"><ellipse cx="38" cy="68" rx="10" ry="12" fill="#fff"/><circle cx="40" cy="70" r="5.5" fill="#0d3450"/><circle cx="42" cy="67" r="2" fill="#fff"/></g>
+<g class="eye"><ellipse cx="64" cy="68" rx="10" ry="12" fill="#fff"/><circle cx="62" cy="70" r="5.5" fill="#0d3450"/><circle cx="64" cy="67" r="2" fill="#fff"/></g>
+<ellipse cx="25" cy="84" rx="6" ry="4" fill="#ff9db0" opacity=".75"/><ellipse cx="77" cy="84" rx="6" ry="4" fill="#ff9db0" opacity=".75"/><path id="mouth" d="M40 87q11 10 22 0" fill="none" stroke="#0d3450" stroke-width="4" stroke-linecap="round"/></g></svg></button>
+</div>
+<button id="call" hidden>💧 نادي قطّور</button>
+
+<div id="toast" role="status" hidden></div>
+<nav aria-label="التنقل">
+<button data-go="home" aria-current="page"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M6 10v10h12V10"/></svg></span>الرئيسية</button><button data-go="check"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></span>فحص</button><button data-go="train"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-7M22 20H2"/></svg></span>تدريب</button><button data-go="list"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>الأولويات</button><button data-go="report"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l9 5V5L8 10H4ZM20 9v6"/></svg></span>بلاغ</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+let items=[{n:'منطقة أ: خط قديم',s:82,d:'تجريبي'},{n:'منطقة ب: قرب الخزان',s:58,d:'تجريبي'},{n:'منطقة ج: حي المدارس',s:23,d:'تجريبي'}],last=null;
+try{const x=JSON.parse(localStorage.getItem('sawt'));if(Array.isArray(x))items=x}catch(e){}
+const persist=()=>{try{localStorage.setItem('sawt',JSON.stringify(items))}catch(e){}};
+
+function go(v){for(const s of document.querySelectorAll('section'))s.hidden=s.id!==v;
+document.querySelectorAll('nav button').forEach(b=>b.dataset.go===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+if(v==='list')draw();scrollTo(0,0)}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+let filter='all';
+function draw(){const box=$('items');box.textContent='';
+const done=items.filter(i=>i.done).length;$('prog').textContent=`تم فحص ${done} من ${items.length}`;$('progbar').style.width=(items.length?100*done/items.length:0)+'%';
+[...items].filter(i=>filter==='all'||(filter==='done')===!!i.done).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||b.s-a.s).forEach(it=>{
+const c=document.createElement('div');c.className='card item'+(it.done?' done':'');
+const t=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('div');h.textContent=it.n;p.className='mut';p.textContent=it.d;t.append(h,p);
+const r=document.createElement('div');r.className='row';const g=document.createElement('span');g.className='tag'+(it.s>=65?' hi':'');g.textContent=(it.s>=65?'عالي ':it.s>=40?'متوسط ':'منخفض ')+it.s;
+const b=document.createElement('button');b.textContent=it.done?'إرجاع':'تم الفحص';b.onclick=()=>{it.done=!it.done;persist();draw();toast(it.done?'تم الفحص ✅':'رجعت للقائمة')};
+r.append(g,b);c.append(t,r);box.append(c)})}
+
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j|=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+for(let L=2;L<=n;L<<=1){const a=-2*Math.PI/L;for(let i=0;i<n;i+=L)for(let k=0;k<L/2;k++){const c=Math.cos(a*k),s=Math.sin(a*k),p=i+k,q=p+L/2,x=re[q]*c-im[q]*s,y=re[q]*s+im[q]*c;re[q]=re[p]-x;im[q]=im[p]-y;re[p]+=x;im[p]+=y}}}
+
+// هون بينحط الموديل المدرّب لاحقًا بدل هاي القاعدة
+function analyze(d,sr){const N=1024,frames=Math.min(600,Math.floor(d.length/N));const rms=[],spec=[];let band=0,tot=0;
+for(let f=0;f<frames;f++){const off=Math.floor(f*(d.length-N)/Math.max(1,frames-1)),re=new Float64Array(N),im=new Float64Array(N);let e=0;
+for(let i=0;i<N;i++){const v=d[off+i];e+=v*v;re[i]=v*(.5-.5*Math.cos(2*Math.PI*i/(N-1)))}rms.push(Math.sqrt(e/N));fft(re,im);const col=[];
+for(let k=1;k<N/2;k++){const hz=k*sr/N,p=re[k]*re[k]+im[k]*im[k];tot+=p;if(hz>=100&&hz<=2500)band+=p;if(hz<=4000)col.push(p)}spec.push(col)}
+const s=[...rms].sort((a,b)=>a-b),q=x=>s[Math.floor(x*(s.length-1))];
+const steady=q(.9)?q(.2)/q(.9):0,share=tot?band/tot:0;
+return{steady,share,quiet:q(.9)<.003,score:Math.round(100*steady*share),spec}}
+
+function paint(spec){const c=$('spec').getContext('2d'),W=600,H=170;c.clearRect(0,0,W,H);let max=1e-12;spec.forEach(a=>a.forEach(v=>max=Math.max(max,v)));
+const w=W/spec.length;spec.forEach((col,x)=>col.forEach((v,y)=>{const t=Math.max(0,1+Math.log10(v/max+1e-12)/6);c.fillStyle=`hsl(203,85%,${93-t*75}%)`;c.fillRect(x*w,H-(y+1)*H/col.length,w+1,H/col.length+1)}))}
+
+let url;
+let data=[],model=null;
+try{const x=JSON.parse(localStorage.getItem('sawt-train'));if(x&&Array.isArray(x.data)){data=x.data;model=x.model}}catch(e){}
+const keep=()=>{try{localStorage.setItem('sawt-train',JSON.stringify({data,model}));return true}catch(e){return false}};
+const ruleText=$('mode').innerHTML;
+
+// 24 نطاق حتى 4000 هرتز: متوسط كل نطاق وتغيّره، بدون تأثير علو الصوت
+function feats(a,sr){const B=24,cols=a.spec.map(col=>{const b=new Array(B).fill(0);col.forEach((v,k)=>{const hz=(k+1)*sr/1024;b[Math.min(B-1,Math.floor(hz/4000*B))]+=v});return b.map(v=>Math.log10(v+1e-9))});
+const mean=[],sd=[];for(let j=0;j<B;j++){const m=cols.reduce((s,c)=>s+c[j],0)/cols.length;mean.push(m);sd.push(Math.sqrt(cols.reduce((s,c)=>s+(c[j]-m)**2,0)/cols.length))}
+const all=mean.reduce((s,v)=>s+v,0)/B;return[...mean.map(v=>v-all),...sd,a.steady]}
+
+function train(rows){const n=rows.length,D=rows[0].x.length,mu=[],sg=[];for(let j=0;j<D;j++){const m=rows.reduce((s,r)=>s+r.x[j],0)/n;mu.push(m);sg.push(Math.sqrt(rows.reduce((s,r)=>s+(r.x[j]-m)**2,0)/n)||1)}
+const X=rows.map(r=>r.x.map((v,j)=>(v-mu[j])/sg[j])),pos=rows.filter(r=>r.y).length,w=new Array(D).fill(0);let b=0;
+for(let it=0;it<600;it++){const g=w.map(v=>v*.02);let gb=0;X.forEach((x,i)=>{const y=rows[i].y,z=b+x.reduce((s,v,j)=>s+v*w[j],0),e=(1/(1+Math.exp(-z))-y)*.5/(y?pos:n-pos);x.forEach((v,j)=>g[j]+=e*v);gb+=e});g.forEach((v,j)=>w[j]-=.3*v);b-=.3*gb}
+return{mu,sg,w,b,n}}
+const predict=(m,x)=>1/(1+Math.exp(-(m.b+x.reduce((s,v,j)=>s+(v-m.mu[j])/m.sg[j]*m.w[j],0))));
+
+function status(){const c=y=>data.filter(r=>r.y===y).length;
+[0,1].forEach(y=>$('p'+y).style.width=Math.min(100,c(y)*20)+'%');const left=y=>Math.max(0,5-c(y));$('fit').disabled=!!(left(0)||left(1));$('need').textContent=left(0)||left(1)?`باقي ${left(1)} تسريب و${left(0)} بدون تسريب لتقدروا تدرّبوا.`:'جاهزين للتدريب ✅';$('counts').textContent=`تسريب: ${c(1)} · بدون تسريب: ${c(0)}`;
+const by={};data.forEach(r=>{by[r.g]=by[r.g]||[0,0];by[r.g][r.y]++});$('sites').textContent='';const lab=data.filter(r=>r.lab).length;if(lab){const p=document.createElement('p');p.textContent=`ملفات المختبر: ${lab}`;$('sites').append(p)}for(const g in by){if(data.some(r=>r.g===g&&r.lab))continue;const p=document.createElement('p');p.textContent=`${g}: تسريب ${by[g][1]}، بدون ${by[g][0]}`;$('sites').append(p)}
+if(model){$('mode').textContent=`المؤشر هون من موديلك، المتدرّب على ${model.n} تسجيل. هو تقدير وما بيأكد وجود تسريب، والفنّي لازم يتأكد ميدانيًا.`;$('kind').textContent='تقدير موديلك'}else{$('mode').innerHTML=ruleText;$('kind').textContent='مؤشر الاشتباه التجريبي'}
+$('res').hidden=true}
+
+document.querySelectorAll('.tr').forEach(inp=>inp.onchange=async()=>{const g=$('site').value.trim(),files=[...inp.files],y=+inp.dataset.y;inp.value='';
+if(!g){$('tmsg').textContent='اكتبوا اسم الموقع أولًا، وبعدين ارفعوا.';return}
+let ok=0,bad=0;for(const f of files){$('tmsg').textContent='عم نقرأ '+f.name;
+try{const C=window.AudioContext||window.webkitAudioContext,ctx=new C(),buf=await ctx.decodeAudioData(await f.arrayBuffer());ctx.close();
+const d=buf.getChannelData(0),a=d.length>=buf.sampleRate&&analyze(d,buf.sampleRate),id=y+'|'+f.name+'|'+f.size+'|'+f.lastModified;
+if(!a||a.quiet||data.some(r=>r.id===id)){bad++;continue}data.push({id,g,y,x:feats(a,buf.sampleRate).map(v=>+v.toFixed(4))});ok++}catch(e){bad++}}
+model=null;const saved=keep();status();$('result').textContent='';
+$('tmsg').textContent=`انضاف ${ok}`+(bad?`، وترفّض ${bad} (مكرر أو قصير أو ضعيف أو صيغة ما انقرأت)`:'')+(saved?'':'. ما قدرنا نحفظ على الجهاز، فلا تسكّروا الصفحة.')});
+
+// signed 32-bit PCM، 8000 هرتز
+async function readRaw(f){const i=new Int32Array(await f.arrayBuffer(),0,Math.floor(f.size/4)),d=new Float32Array(i.length);let m=0,s=0;for(const v of i)s+=v;s/=i.length||1;
+for(let k=0;k<i.length;k++){d[k]=i[k]-s;m=Math.max(m,Math.abs(d[k]))}if(m)for(let k=0;k<d.length;k++)d[k]*=.9/m;return d}
+$('lab').onchange=async e=>{const files=[...e.target.files];e.target.value='';let ok=0,bad=0;
+for(const f of files){$('tmsg').textContent='عم نقرأ '+f.name;const m=/^(BR|LO)_(CC|LC|GL|OL|NL)_(.+)_(NN|N)_H[12]\.raw$/i.exec(f.name.trim()),id='lab|'+f.name.toUpperCase();
+if(!m||data.some(r=>r.id===id)){bad++;continue}
+try{const d=await readRaw(f),a=d.length>=8000&&analyze(d,8000);if(!a||a.quiet){bad++;continue}
+data.push({id,lab:1,g:m.slice(1,5).join('_').toUpperCase(),y:m[2].toUpperCase()==='NL'?0:1,x:feats(a,8000).map(v=>+v.toFixed(4))});ok++}catch(err){bad++}}
+model=null;const saved=keep();status();$('result').textContent='';
+$('tmsg').textContent=`انضاف ${ok}`+(bad?`، وما انضاف ${bad} (اسم مش من الداتا أو مكرر أو ما انقرأ)`:'')+(saved?'':'. ما قدرنا نحفظ على الجهاز، فلا تسكّروا الصفحة.')};
+
+$('fit').onclick=()=>{for(const y of[0,1]){const r=data.filter(d=>d.y===y);if(r.length<5){$('result').textContent='البيانات لسا مش كافية: بدنا 5 تسجيلات على الأقل من كل نوع.';return}}
+const bySite=[0,1].every(y=>new Set(data.filter(d=>d.y===y).map(d=>d.g)).size>1),seen=[0,0],lab=data.every(d=>d.lab),gf={},fold=data.map(d=>{if(!bySite)return seen[d.y]++%5;if(!lab)return d.g;if(!(d.g in gf))gf[d.g]=seen[d.y]++%5;return gf[d.g]});
+let tp=0,p=0,fa=0,neg=0;for(const g of new Set(fold)){const rest=data.filter((d,i)=>fold[i]!==g);if(!rest.some(d=>d.y)||!rest.some(d=>!d.y))continue;const m=train(rest);
+data.filter((d,i)=>fold[i]===g).forEach(d=>{const hit=predict(m,d.x)>=.5;if(d.y){p++;tp+=hit}else{neg++;fa+=hit}})}
+model=train(data);keep();status();
+$('result').textContent=`تدرّب الموديل. ${bySite?(lab?'بالاختبار على تجارب ما شافها من نفس الشبكة المخبرية':'بالاختبار على مواقع ما شافها'):'تنبيه: ما في موقعين لكل نوع، فالاختبار على تسجيلات من نفس المواقع ونتيجته أحسن من الواقع. بهالاختبار'}: لقط ${tp} من ${p} تسريب، وأعطى إنذار غلط بـ ${fa} من ${neg} تسجيل سليم. مع بيانات قليلة هالأرقام مش مضمونة.`};
+$('wipe').onclick=e=>{const b=e.target;if(b.dataset.sure){data=[];model=null;keep();status();$('result').textContent='';b.textContent='امسح البيانات والموديل';delete b.dataset.sure}else{b.dataset.sure=1;b.textContent='اضغطوا مرة ثانية للتأكيد'}};
+function show(d,sr,name,blob){if(d.length<sr){$('msg').textContent='التسجيل قصير. سجّل ثانية على الأقل، والأفضل 10 ثواني.';$('res').hidden=true;return}
+const a=analyze(d,sr);if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('player').src=url;$('res').hidden=false;$('msg').textContent=name;
+if(model)a.score=Math.round(100*predict(model,feats(a,sr)));
+last=a.quiet?null:{s:a.score};$('save').disabled=a.quiet;
+$('score').textContent=a.quiet?'—':a.score+' / 100';$('meter').style.width=(a.quiet?0:a.score)+'%';
+$('verdict').textContent=a.quiet?'التسجيل ضعيف جدًا، أعيد التسجيل':a.score>=65?'بيستاهل فحص ميداني':a.score>=40?'مش واضح، أعيد التسجيل':'مؤشرات ضعيفة';
+$('detail').textContent=`ثبات الصوت ${Math.round(a.steady*100)}% · الطاقة بين 100 و2500 هرتز ${Math.round(a.share*100)}%`;paint(a.spec);
+react(a.quiet?'ما سمعت منيح، التسجيل ضعيف.':a.score>=65?'يا ساتر! هالصوت بيستاهل فحص ميداني.':a.score>=40?'مش واضحة معي، سجّلوا مرة ثانية.':'المؤشرات ضعيفة. إذا لسا شاكّين، سجّلوا مرة ثانية.',!a.quiet&&a.score>=65)}
+
+function wav(d,sr){const b=new DataView(new ArrayBuffer(44+d.length*2)),w=(o,s)=>[...s].forEach((ch,i)=>b.setUint8(o+i,ch.charCodeAt(0)));
+w(0,'RIFF');b.setUint32(4,36+d.length*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,sr,true);b.setUint32(28,sr*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,d.length*2,true);
+d.forEach((v,i)=>b.setInt16(44+i*2,Math.max(-1,Math.min(1,v))*32767,true));return new Blob([b],{type:'audio/wav'})}
+function gen(leak){const sr=16000,d=new Float32Array(sr*5);let a=0,b=0;for(let i=0;i<d.length;i++){const x=Math.random()*2-1;a+=.35*(x-a);b+=.04*(a-b);const n=a-b;
+d[i]=leak?n*.6:n*((i%(sr*2))<sr*.3?.7:.03)}return d}
+function sample(leak){const sr=16000,d=gen(leak);show(d,sr,leak?'عيّنة مصطنعة (مش تسجيل حقيقي): صوت ثابت':'عيّنة مصطنعة (مش تسجيل حقيقي): ضجة متقطعة',wav(d,sr))}
+$('sLeak').onclick=()=>sample(true);$('sCalm').onclick=()=>sample(false);
+
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('msg').textContent='عم نحلّل…';$('res').hidden=true;
+try{if(/\.raw$/i.test(f.name)){const d=await readRaw(f);show(d,8000,f.name,wav(d,8000));e.target.value='';return}
+const C=window.AudioContext||window.webkitAudioContext,ctx=new C();const buf=await ctx.decodeAudioData(await f.arrayBuffer());ctx.close();show(buf.getChannelData(0),buf.sampleRate,f.name,f)}
+catch(err){$('msg').textContent='ما قدرنا نقرأ الملف. جرّب WAV أو MP3.'}e.target.value=''};
+
+$('save').onclick=()=>{if(!last)return;toast('انضافت للأولويات 📍');items.push({n:$('place').value.trim()||'نقطة بدون اسم',s:last.s,d:'من فحص تسجيل'});persist();$('place').value='';go('list')};
+$('form').onsubmit=e=>{e.preventDefault();const n=$('where').value.trim();if(!n)return;items.push({n,s:50,d:'بلاغ مواطن: '+$('what').value});persist();toast('وصل البلاغ 📣');$('where').value='';$('ok').textContent='انحفظ البلاغ بقائمة الأولويات على هذا الجهاز.'};
+status();
+
+let tt;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2500)}
+const TIPS={home:['مرحبا، أنا قطّور! اكبس عليّ بأي وقت وبعطيك معلومة.','بالضفة ضاع 54.9 مليون متر مكعب من أصل 150.4 مليون سنة 2023.','الفاقد مش كله تسريب، فيه كمان سرقات وأخطاء عدادات.','التسريب تحت الأرض ممكن يضل فترة طويلة بدون ما حدا ينتبه.'],
+check:['سجّل 10 ثواني على الأقل، والموبايل ثابت.','ابعد عن السيارات والحكي وإنت بتسجّل.','المؤشر تقدير أولي، والفحص الميداني هو اللي بيأكد.'],
+train:['اكتب اسم الموقع قبل ما ترفع التسجيلات.','علّم «تسريب» بس إذا تأكدتوا منه ميدانيًا.','بدنا تسجيلات من مواقع مختلفة عشان الاختبار يكون صادق.'],
+list:['النقاط مرتبة من الأعلى مؤشرًا للأقل.','بعد ما تفحصوا نقطة، اكبسوا «تم الفحص».'],
+report:['شايف مي طالعة بالشارع؟ سجّلها هون للتجربة، وبلّغ بلديتك مباشرة كمان.','سكّر كل الحنفيات وراقب العداد. إذا ضل يمشي، ممكن في تسريب بالبيت.']};
+let view='home',n=0,timer;
+const say=text=>{const t=TIPS[view];$('tip').textContent=text||t[n%t.length];$('mouth').setAttribute('d','M40 87q11 10 22 0');$('bubble').hidden=false;$('buddy').classList.add('stop');clearTimeout(timer);timer=setTimeout(hush,7000)};
+const hush=()=>{$('bubble').hidden=true;$('buddy').classList.remove('stop')};
+const react=(text,worried)=>{if($('buddy').hidden)return;say(text);if(worried)$('mouth').setAttribute('d','M40 93q11 -10 22 0')};
+$('walker').onclick=()=>{if(!$('bubble').hidden)n++;say()};
+$('next').onclick=()=>{n++;say()};$('close').onclick=hush;
+$('bye').onclick=()=>{$('buddy').hidden=true;$('call').hidden=false};
+$('call').onclick=()=>{$('buddy').hidden=false;$('call').hidden=true;say()};
+$('form').addEventListener('submit',()=>{if($('where').value==='')react('شكرًا! ضفت البلاغ لقائمة الأولويات.')});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.go;n=0;hush()}));
+say();
+
+let leakAt,right=0,total=0,answered,player=new Audio(),clips=[];
+function round(){player.pause();leakAt=Math.random()<.5?0:1;answered=false;clips.forEach(u=>URL.revokeObjectURL(u));clips=[0,1].map(i=>URL.createObjectURL(wav(gen(i===leakAt),16000)));$('gmsg').textContent=''}
+document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{player.pause();player.src=clips[+b.dataset.play];player.play().catch(()=>toast('ما قدرنا نشغّل الصوت'))});
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{if(answered){toast('اكبسوا «جولة جديدة»');return}answered=true;const ok=+b.dataset.pick===leakAt;total++;right+=ok;
+$('gmsg').textContent=ok?'✅ صح! صوت التسريب هون ثابت ما بينقطع.':'❌ لأ، التسريب بالصوت التاني: ثابت ما بينقطع.';$('gscore').textContent=`النتيجة: ${right} من ${total}`;react(ok?'برافو! أذنكم منيحة.':'ولا يهمكم، جرّبوا كمان مرة.',!ok)});
+$('gnext').onclick=round;round();
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+</script>
+<script>
+(()=>{
+const EN={
+'💧 صوت المي':'💧 Sawt Al-May','نموذج أولي':'Prototype','كشف التسريب من الصوت':'Leak detection by sound',
+'أكثر من ثلث المي بالضفة بتضيع قبل ما توصل للناس':'More than a third of West Bank water is lost before it reaches people',
+'جزء منها بيتسرّب تحت الأرض. «صوت المي» بيساعد البلدية تعرف وين تفحص أول.':'Part of it leaks underground. Sawt Al-May helps the municipality decide where to check first.',
+'افحصوا تسجيل ←':'Check a recording →','الضفة الغربية':'West Bank','محافظة جنين':'Jenin Governorate',
+'فاقد 54.9 من 150.4 مليون م³':'54.9 of 150.4 million m³ lost','فاقد 6.3 من 15.2 مليون م³':'6.3 of 15.2 million m³ lost',
+'المصدر: الإحصاء الفلسطيني وسلطة المياه، بيانات 2023. الفاقد بيشمل التسريب والسرقات وأخطاء العدادات، مش التسريب لحاله.':'Source: Palestinian Central Bureau of Statistics and Water Authority, 2023 data. Losses include leaks, theft and meter errors, not leaks alone.',
+'من وين أبدأ؟':'Where to start?','درّبوا الموديل':'Train the model','ارفعوا تسجيلات معروفة':'Upload labelled recordings','افحصوا تسجيل':'Check a recording','وشوفوا المؤشر':'and see the score','رتّبوا الفحص':'Plan inspections','الأخطر أولًا':'Highest risk first',
+'🎮 لعبة: وين التسريب؟':'🎮 Game: where is the leak?','اسمعوا الصوتين واختاروا. الأصوات مولّدة للتوضيح، مش تسجيلات حقيقية.':'Listen to both sounds and choose. They are generated for illustration, not real recordings.',
+'▶ صوت أ':'▶ Sound A','▶ صوت ب':'▶ Sound B','التسريب هون':'Leak is here','جولة جديدة':'New round',
+'فحص تسجيل':'Check a recording','ارفعوا صوت أو جرّبوا عيّنة، وبيطلع رقم من 100. كل ما علي، الاشتباه أكبر.':'Upload audio or try a sample to get a score out of 100. The higher it is, the more suspicious.',
+'كيف بينحسب الرقم؟':'How is the score calculated?','المؤشر هون قاعدة حسابية بسيطة (ثبات الصوت وتركّزه بين 100 و2500 هرتز)،':'This score is a simple rule (how steady the sound is and how much sits between 100 and 2500 Hz),',
+'مش موديل ذكاء اصطناعي مدرّب':'not a trained AI model','، وما بيأكد وجود تسريب. صوت مضخة أو سيارة أو مي ماشية عادي ممكن يخدعه.':', and it does not confirm a leak. A pump, a car or normal water flow can fool it.',
+'ارفع أو سجّل صوت':'Upload or record audio','عيّنة مصطنعة: شبيهة بتسريب':'Synthetic sample: leak-like','عيّنة مصطنعة: هدوء وضجة متقطعة':'Synthetic sample: quiet with bursts',
+'مؤشر الاشتباه التجريبي':'Experimental suspicion score','تقدير موديلك':'Your model\'s estimate','أقل من 40: ضعيف':'Under 40: weak','40 إلى 64: مش واضح':'40–64: unclear','65+: افحصوا':'65+: inspect',
+'خريطة الترددات (الزمن من اليسار لليمين، من 0 إلى 4000 هرتز)':'Spectrogram (time left to right, 0 to 4000 Hz)','مكان التسجيل':'Recording location','أضف للأولويات':'Add to priorities',
+'درّب الموديل على تسجيلاتك':'Train the model on your recordings',
+'اكتبوا اسم الموقع، وبعدين ارفعوا تسجيلاته حسب نوعها. لازم على الأقل 5 تسجيلات من كل نوع. ليكون الاختبار صادق، بدك موقعين مختلفين على الأقل لكل نوع. التسجيلات ما بتطلع من جهازك، وبينحفظ منها أرقام الترددات بس.':'Type the site name, then upload its recordings by type. You need at least 5 of each type, and at least two different sites per type for an honest test. Recordings stay on your device; only frequency numbers are saved.',
+'اسم الموقع':'Site name','تسجيلات فيها تسريب مؤكد':'Recordings with a confirmed leak','تسجيلات بدون تسريب':'Recordings without a leak','داتا المختبر (Hydrophone)':'Lab data (Hydrophone)',
+'لداتا Dataset of Leak Simulations: اختاروا كل ملفات ‎.raw‎ من مجلد Hydrophone مرة وحدة. التطبيق بيعرف «تسريب» أو «سليم» من اسم الملف، وما بدها اسم موقع.':'For the Dataset of Leak Simulations: select all .raw files in the Hydrophone folder at once. The app reads leak / no leak from the file name, so no site name is needed.',
+'ارفعوا ملفات ‎.raw':'Upload .raw files','بياناتك':'Your data','تسريب':'Leak','بدون تسريب':'No leak','درّب واختبر':'Train and test','امسح البيانات والموديل':'Delete data and model','اضغطوا مرة ثانية للتأكيد':'Press again to confirm','جاهزين للتدريب ✅':'Ready to train ✅',
+'وين نفحص أول':'Where to check first','النقاط المعلّمة «تجريبي» أمثلة مخترعة للعرض. الترتيب حسب المؤشر، والبلاغات بدون تسجيل بتيجي بمؤشر 50.':'Points marked "Demo" are invented examples. They are sorted by score; reports without a recording get 50.',
+'الكل':'All','لسا':'Pending','تم فحصها':'Checked','تم الفحص':'Mark checked','إرجاع':'Undo','تجريبي':'Demo','من فحص تسجيل':'From a recording check','نقطة بدون اسم':'Unnamed point',
+'منطقة أ: خط قديم':'Area A: old line','منطقة ب: قرب الخزان':'Area B: near the tank','منطقة ج: حي المدارس':'Area C: schools district',
+'بلاغ من مواطن':'Citizen report','تجربة فقط: البلاغ بينحفظ على هذا الجهاز وما بينبعت لأي بلدية.':'Demo only: the report is saved on this device and is not sent to any municipality.','المكان':'Location','شو ملاحظ؟':'What did you notice?',
+'مي طالعة على الشارع':'Water coming up on the street','ضغط ضعيف بالبيت':'Weak pressure at home','صوت مي تحت الأرض':'Sound of water underground','سجّل البلاغ':'Submit report','انحفظ البلاغ بقائمة الأولويات على هذا الجهاز.':'Report saved to the priority list on this device.',
+'معلومة ثانية':'Another tip','تمام':'OK','خبّي قطّور':'Hide Qattour','💧 نادي قطّور':'💧 Call Qattour',
+'الرئيسية':'Home','فحص':'Check','تدريب':'Train','الأولويات':'Priorities','بلاغ':'Report',
+'مثال: محبس الشارع الرئيسي':'e.g. Main street valve','مثال: محبس 1':'e.g. Valve 1','قطّور، اكبس لمعلومة':'Qattour, tap for a tip','التنقل':'Navigation','الوضع الليلي':'Dark mode',
+'مرحبا، أنا قطّور! اكبس عليّ بأي وقت وبعطيك معلومة.':'Hi, I\'m Qattour! Tap me any time for a tip.','بالضفة ضاع 54.9 مليون متر مكعب من أصل 150.4 مليون سنة 2023.':'In 2023 the West Bank lost 54.9 of 150.4 million cubic metres.','الفاقد مش كله تسريب، فيه كمان سرقات وأخطاء عدادات.':'Not all losses are leaks; theft and meter errors count too.','التسريب تحت الأرض ممكن يضل فترة طويلة بدون ما حدا ينتبه.':'An underground leak can go unnoticed for a long time.',
+'سجّل 10 ثواني على الأقل، والموبايل ثابت.':'Record at least 10 seconds with the phone held still.','ابعد عن السيارات والحكي وإنت بتسجّل.':'Stay away from cars and talking while recording.','المؤشر تقدير أولي، والفحص الميداني هو اللي بيأكد.':'The score is a first estimate; a field check confirms.',
+'اكتب اسم الموقع قبل ما ترفع التسجيلات.':'Type the site name before uploading.','علّم «تسريب» بس إذا تأكدتوا منه ميدانيًا.':'Label "leak" only if confirmed in the field.','بدنا تسجيلات من مواقع مختلفة عشان الاختبار يكون صادق.':'Recordings from different sites make the test honest.',
+'النقاط مرتبة من الأعلى مؤشرًا للأقل.':'Points are sorted from highest score to lowest.','بعد ما تفحصوا نقطة، اكبسوا «تم الفحص».':'After checking a point, press "Mark checked".',
+'شايف مي طالعة بالشارع؟ سجّلها هون للتجربة، وبلّغ بلديتك مباشرة كمان.':'Water on the street? Log it here as a demo, and also tell your municipality directly.','سكّر كل الحنفيات وراقب العداد. إذا ضل يمشي، ممكن في تسريب بالبيت.':'Close every tap and watch the meter. If it keeps moving, there may be a leak at home.',
+'ما سمعت منيح، التسجيل ضعيف.':'I couldn\'t hear well; the recording is too weak.','يا ساتر! هالصوت بيستاهل فحص ميداني.':'Uh-oh! This sound deserves a field check.','مش واضحة معي، سجّلوا مرة ثانية.':'I\'m not sure; please record again.','المؤشرات ضعيفة. إذا لسا شاكّين، سجّلوا مرة ثانية.':'Weak signs. If you still have doubts, record again.',
+'شكرًا! ضفت البلاغ لقائمة الأولويات.':'Thanks! I added the report to the priority list.','برافو! أذنكم منيحة.':'Bravo! You have good ears.','ولا يهمكم، جرّبوا كمان مرة.':'No worries, try again.',
+'✅ صح! صوت التسريب هون ثابت ما بينقطع.':'✅ Correct! The leak sound is steady and never stops.','❌ لأ، التسريب بالصوت التاني: ثابت ما بينقطع.':'❌ No, the leak is the other sound: steady, never stopping.',
+'تم الفحص ✅':'Checked ✅','رجعت للقائمة':'Back on the list','انضافت للأولويات 📍':'Added to priorities 📍','وصل البلاغ 📣':'Report received 📣','ما قدرنا نشغّل الصوت':'Could not play the sound','اكبسوا «جولة جديدة»':'Press "New round"',
+'التسجيل قصير. سجّل ثانية على الأقل، والأفضل 10 ثواني.':'Recording too short. At least 1 second, ideally 10.','التسجيل ضعيف جدًا، أعيد التسجيل':'Too weak, record again','بيستاهل فحص ميداني':'Worth a field check','مش واضح، أعيد التسجيل':'Unclear, record again','مؤشرات ضعيفة':'Weak signs',
+'عيّنة مصطنعة (مش تسجيل حقيقي): صوت ثابت':'Synthetic sample (not real): steady sound','عيّنة مصطنعة (مش تسجيل حقيقي): ضجة متقطعة':'Synthetic sample (not real): intermittent noise','عم نحلّل…':'Analysing…','ما قدرنا نقرأ الملف. جرّب WAV أو MP3.':'Could not read the file. Try WAV or MP3.',
+'اكتبوا اسم الموقع أولًا، وبعدين ارفعوا.':'Type the site name first, then upload.','البيانات لسا مش كافية: بدنا 5 تسجيلات على الأقل من كل نوع.':'Not enough data: at least 5 recordings of each type are needed.'};
+const saveFail={'. ما قدرنا نحفظ على الجهاز، فلا تسكّروا الصفحة.':'. Could not save on this device, so keep the page open.'};
+const t=s=>EN[s]??s;
+const RX=[
+[/^النتيجة: (\d+) من (\d+)$/,(a,b)=>`Score: ${a} of ${b}`],
+[/^تم فحص (\d+) من (\d+)$/,(a,b)=>`Checked ${a} of ${b}`],
+[/^(عالي|متوسط|منخفض) (\d+)$/,(a,b)=>({'عالي':'High','متوسط':'Medium','منخفض':'Low'})[a]+' '+b],
+[/^تسريب: (\d+) · بدون تسريب: (\d+)$/,(a,b)=>`Leak: ${a} · No leak: ${b}`],
+[/^باقي (\d+) تسريب و(\d+) بدون تسريب لتقدروا تدرّبوا\.$/,(a,b)=>`Still needed to train: ${a} leak and ${b} no-leak.`],
+[/^ملفات المختبر: (\d+)$/,a=>`Lab files: ${a}`],
+[/^(.*): تسريب (\d+)، بدون (\d+)$/,(g,a,b)=>`${g}: leak ${a}, no leak ${b}`],
+[/^المؤشر هون من موديلك، المتدرّب على (\d+) تسجيل\./,n=>`This score comes from your model, trained on ${n} recordings. It is an estimate, not proof of a leak; a technician must confirm on site.`],
+[/^عم نقرأ (.*)$/,f=>`Reading ${f}`],
+[/^انضاف (\d+)(.*)$/,(a,r)=>{const m=r.match(/(?:ترفّض|ما انضاف) (\d+)/);return`Added ${a}`+(m?`, skipped ${m[1]} (duplicate, unreadable, too short or weak)`:'')+(r.includes('ما قدرنا نحفظ')?Object.values(saveFail)[0]:'')}],
+[/^ثبات الصوت (\d+)% · الطاقة بين 100 و2500 هرتز (\d+)%$/,(a,b)=>`Steadiness ${a}% · energy 100–2500 Hz ${b}%`],
+[/^بلاغ مواطن: (.*)$/,x=>`Citizen report: ${t(x)}`],
+[/^تدرّب الموديل\. (.*): لقط (\d+) من (\d+) تسريب، وأعطى إنذار غلط بـ (\d+) من (\d+) تسجيل سليم\./,(k,a,b,c,d)=>`Model trained. ${k.startsWith('تنبيه')?'Warning: there are not two sites per type, so the test used recordings from the same sites and looks better than reality. In this test':k.includes('المخبرية')?'On unseen experiments from the same lab network':'On sites it had not seen'}: it caught ${a} of ${b} leaks and raised ${c} false alarms out of ${d} no-leak recordings. With little data these numbers are not reliable.`]];
+const conv=s=>{if(s in EN)return EN[s];for(const[r,f]of RX){const m=s.match(r);if(m)return f(...m.slice(1))}return s};
+let lang='ar',mode='light';
+try{lang=localStorage.getItem('sawt-lang')||'ar';mode=localStorage.getItem('sawt-mode')||'light'}catch(e){}
+function swap(o,key,get,set){const now=get();let m=o[key];if(!m||(now!==m.ar&&now!==m.en))m=o[key]={ar:now,en:null};
+if(m.en===null){const s=m.ar.trim();m.en=s?m.ar.replace(s,()=>conv(s)):m.ar}const want=lang==='en'?m.en:m.ar;if(now!==want)set(want)}
+const skip=n=>n.parentElement&&n.parentElement.closest('script,style,[data-noi18n]');
+const text=n=>{if(!skip(n))swap(n,'_i',()=>n.data,v=>n.data=v)};
+const attrs=e=>['placeholder','aria-label'].forEach(a=>{if(e.hasAttribute(a))swap(e,'_'+a,()=>e.getAttribute(a),v=>e.setAttribute(a,v))});
+function walk(r){if(r.nodeType===3)return text(r);if(r.nodeType!==1)return;attrs(r);const w=document.createTreeWalker(r,5);let n;while(n=w.nextNode())n.nodeType===3?text(n):attrs(n)}
+new MutationObserver(l=>l.forEach(m=>m.type==='childList'?m.addedNodes.forEach(walk):walk(m.target))).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label']});
+function apply(){const d=document.documentElement;d.lang=lang;d.dir=lang==='en'?'ltr':'rtl';d.dataset.mode=mode;document.title=lang==='en'?'Sawt Al-May':'صوت المي';
+document.getElementById('lang').textContent=lang==='en'?'ع':'EN';const b=document.getElementById('theme');b.textContent=mode==='dark'?'☀️':'🌙';b.setAttribute('aria-pressed',mode==='dark');walk(document.body);
+try{localStorage.setItem('sawt-lang',lang);localStorage.setItem('sawt-mode',mode)}catch(e){}}
+document.getElementById('lang').onclick=()=>{lang=lang==='en'?'ar':'en';apply()};
+document.getElementById('theme').onclick=()=>{mode=mode==='dark'?'light':'dark';apply()};
+apply();
+})();
+</script>
+</body>
+</html>
