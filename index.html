@@ -117,20 +117,20 @@ html[data-mode=dark] body #buddy::before{opacity:.3}
 <div class="card"><h3>🎮 لعبة: وين التسريب؟</h3><p class="mut">اسمعوا الصوتين واختاروا. الأصوات مولّدة للتوضيح، مش تسجيلات حقيقية.</p>
 <div class="pair"><div><button data-play="0">▶ صوت أ</button><button class="pri" data-pick="0">التسريب هون</button></div>
 <div><button data-play="1">▶ صوت ب</button><button class="pri" data-pick="1">التسريب هون</button></div></div>
-<p id="gmsg" role="status"></p><div class="row" style="justify-content:space-between"><span class="mut" id="gscore">النتيجة: 0 من 0</span><button id="gnext">جولة جديدة</button></div></div>
+<p id="gmsg" role="status"></p><p id="gai" style="font-weight:700"></p><div class="row" style="justify-content:space-between"><span class="mut" id="gscore">النتيجة: 0 من 0</span><button id="gnext">جولة جديدة</button></div></div>
 </section>
 
 <section id="check" hidden>
 <style>canvas{width:100%;height:170px;border-radius:12px;background:#e3f4fd;direction:ltr}.score{font-size:2.2rem;font-weight:700}audio{width:100%}</style>
 <div class="card"><h2>فحص تسجيل</h2>
-<p>ارفعوا صوت أو جرّبوا عيّنة، وبيطلع رقم من 100. كل ما علي، الاشتباه أكبر.</p><details><summary>كيف بينحسب الرقم؟</summary><p class="mut" id="mode">المؤشر هون قاعدة حسابية بسيطة (ثبات الصوت وتركّزه بين 100 و2500 هرتز)، <b>مش موديل ذكاء اصطناعي مدرّب</b>، وما بيأكد وجود تسريب. صوت مضخة أو سيارة أو مي ماشية عادي ممكن يخدعه.</p></details>
+<p>ارفعوا صوت أو جرّبوا عيّنة، والـAI بيعطي رقم من 100. كل ما علي، الاشتباه أكبر.</p><details><summary>كيف بينحسب الرقم؟</summary><p class="mut" id="mode"></p></details>
 <div class="row"><label class="btn pri">ارفع أو سجّل صوت<input type="file" id="file" accept="audio/*,.raw" hidden></label>
 <button id="sLeak">عيّنة مصطنعة: شبيهة بتسريب</button><button id="sCalm">عيّنة مصطنعة: هدوء وضجة متقطعة</button></div>
 <p id="msg" class="mut" role="status"></p></div>
 <div class="card" id="res" hidden>
-<div class="row" style="justify-content:space-between"><div><div class="mut" id="kind">مؤشر الاشتباه التجريبي</div><div class="score" id="score"></div></div><h3 id="verdict"></h3></div>
+<div class="row" style="justify-content:space-between"><div><div class="mut" id="kind">تقدير الـAI</div><div class="score" id="score"></div></div><h3 id="verdict"></h3></div>
 <div class="bar"><i id="meter"></i></div>
-<div class="legend"><span>أقل من 40: ضعيف</span><span>40 إلى 64: مش واضح</span><span>65+: افحصوا</span></div><p class="mut" id="detail"></p>
+<div class="legend"><span>أقل من 40: ضعيف</span><span>40 إلى 64: مش واضح</span><span>65+: افحصوا</span></div><p id="why" style="font-weight:700;margin-bottom:0"></p><p class="mut" id="detail" style="margin-top:4px"></p><p class="mut" id="warn" hidden>تنبيه: الموديل الحالي متدرّب على أصوات مولّدة، فلا تعتمدوا هالرقم لتسجيل حقيقي.</p>
 <audio id="player" controls></audio>
 <p class="mut">خريطة الترددات (الزمن من اليسار لليمين، من 0 إلى 4000 هرتز)</p><canvas id="spec" width="600" height="170"></canvas>
 <label for="place">مكان التسجيل</label><input id="place" placeholder="مثال: محبس الشارع الرئيسي">
@@ -150,7 +150,7 @@ html[data-mode=dark] body #buddy::before{opacity:.3}
 <p id="tmsg" role="status"></p></div>
 <div class="card"><h3>بياناتك</h3><p id="counts"></p><p class="mut" id="need"></p><div class="mut">تسريب</div><div class="bar"><i id="p1" style="width:0"></i></div><div class="mut">بدون تسريب</div><div class="bar"><i id="p0" style="width:0;margin-bottom:0"></i></div><br><div id="sites" class="mut"></div>
 <div class="row"><button class="pri" id="fit">درّب واختبر</button><button id="wipe">امسح البيانات والموديل</button></div>
-<p id="result" role="status"></p></div>
+<p id="result" role="status"></p><div id="export" hidden><button class="pri" id="dl">نزّل الموديل (model.json)</button><p class="mut">حطّوا الملف جنب index.html بنفس الريبو، وبيشتغل الموديل عند كل حدا بيفتح الموقع.</p></div></div>
 </section>
 
 <section id="list" hidden>
@@ -232,7 +232,7 @@ r.append(g,b);c.append(t,r);box.append(c)})}
 function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j|=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
 for(let L=2;L<=n;L<<=1){const a=-2*Math.PI/L;for(let i=0;i<n;i+=L)for(let k=0;k<L/2;k++){const c=Math.cos(a*k),s=Math.sin(a*k),p=i+k,q=p+L/2,x=re[q]*c-im[q]*s,y=re[q]*s+im[q]*c;re[q]=re[p]-x;im[q]=im[p]-y;re[p]+=x;im[p]+=y}}}
 
-// هون بينحط الموديل المدرّب لاحقًا بدل هاي القاعدة
+// خصائص الصوت: منها بياخد الموديل أرقامه
 function analyze(d,sr){const N=1024,frames=Math.min(600,Math.floor(d.length/N));const rms=[],spec=[];let band=0,tot=0;
 for(let f=0;f<frames;f++){const off=Math.floor(f*(d.length-N)/Math.max(1,frames-1)),re=new Float64Array(N),im=new Float64Array(N);let e=0;
 for(let i=0;i<N;i++){const v=d[off+i];e+=v*v;re[i]=v*(.5-.5*Math.cos(2*Math.PI*i/(N-1)))}rms.push(Math.sqrt(e/N));fft(re,im);const col=[];
@@ -245,10 +245,15 @@ function paint(spec){const c=$('spec').getContext('2d'),W=600,H=170;c.clearRect(
 const w=W/spec.length;spec.forEach((col,x)=>col.forEach((v,y)=>{const t=Math.max(0,1+Math.log10(v/max+1e-12)/6);c.fillStyle=`hsl(203,85%,${93-t*75}%)`;c.fillRect(x*w,H-(y+1)*H/col.length,w+1,H/col.length+1)}))}
 
 let url;
+const DEMO_TEXT='الـAI بيقسم الصوت لـ24 نطاق تردد، وبيقارنها باللي تعلّمه من أصوات فيها تسريب وأصوات سليمة. الموديل الحالي متدرّب على أصوات مولّدة للعرض، فنتيجته على تسجيل حقيقي مش موثوقة.';
 let data=[],model=null;
-try{const x=JSON.parse(localStorage.getItem('sawt-train'));if(x&&Array.isArray(x.data)){data=x.data;model=x.model}}catch(e){}
+// الموديل الافتراضي: انحدار لوجستي متدرّب على أصوات مولّدة. إذا في model.json جنب الصفحة بياخد مكانه.
+let base={"src":"demo","n":1200,"b":0.5581,"mu":[1.3798,0.8943,0.6915,0.6233,0.523,0.4138,0.3688,0.2706,0.1476,0.0804,-0.0296,-0.1444,-0.1825,-0.2561,-0.3377,-0.3502,-0.4016,-0.466,-0.4634,-0.5011,-0.5556,-0.5441,-0.5717,-0.5893,0.3074,0.2914,0.3084,0.3111,0.3157,0.3244,0.3222,0.3259,0.3323,0.3317,0.3366,0.3438,0.3426,0.3464,0.3531,0.3511,0.355,0.3602,0.3578,0.3601,0.366,0.3626,0.3644,0.3657,0.7025],"sg":[0.8333,0.4438,0.4333,0.4186,0.3879,0.3567,0.343,0.3305,0.3039,0.2583,0.2053,0.1604,0.1485,0.1531,0.1586,0.1757,0.1944,0.2093,0.2256,0.2399,0.2556,0.2677,0.2745,0.286,0.2983,0.3044,0.3049,0.3071,0.3068,0.3081,0.309,0.3107,0.3098,0.313,0.3124,0.3112,0.3134,0.3138,0.3134,0.315,0.3147,0.3145,0.3177,0.3165,0.3167,0.3191,0.3182,0.3194,0.2784],"w":[-1.0499,-0.4499,0.2971,0.511,0.5204,0.5424,0.4866,0.4273,0.4331,0.3295,0.213,0.2262,0.0636,-0.0519,0.0058,-0.1111,-0.1213,-0.0892,-0.1223,-0.1536,-0.1021,-0.1275,-0.1611,-0.1396,-0.185,-0.1805,-0.201,-0.2137,-0.2405,-0.2483,-0.2265,-0.2116,-0.188,-0.1409,-0.1015,-0.0736,-0.0589,-0.0322,-0.0328,-0.015,-0.0035,0.0077,0.0127,0.0219,0.0163,0.0266,0.039,0.0323,0.5054]};
+const active=()=>model||base,isDemo=()=>active().src==='demo';
+const valid=m=>m&&['mu','sg','w'].every(k=>Array.isArray(m[k])&&m[k].length===base.w.length&&m[k].every(Number.isFinite))&&Number.isFinite(m.b)&&m.sg.every(v=>v>0);
+fetch('model.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(m=>{if(valid(m)){base={...m,src:'site'};status()}}).catch(()=>{});
+try{const x=JSON.parse(localStorage.getItem('sawt-train'));if(x&&Array.isArray(x.data)){data=x.data;model=valid(x.model)?x.model:null}}catch(e){}
 const keep=()=>{try{localStorage.setItem('sawt-train',JSON.stringify({data,model}));return true}catch(e){return false}};
-const ruleText=$('mode').innerHTML;
 
 // 24 نطاق حتى 4000 هرتز: متوسط كل نطاق وتغيّره، بدون تأثير علو الصوت
 function feats(a,sr){const B=24,cols=a.spec.map(col=>{const b=new Array(B).fill(0);col.forEach((v,k)=>{const hz=(k+1)*sr/1024;b[Math.min(B-1,Math.floor(hz/4000*B))]+=v});return b.map(v=>Math.log10(v+1e-9))});
@@ -261,10 +266,14 @@ for(let it=0;it<600;it++){const g=w.map(v=>v*.02);let gb=0;X.forEach((x,i)=>{con
 return{mu,sg,w,b,n}}
 const predict=(m,x)=>1/(1+Math.exp(-(m.b+x.reduce((s,v,j)=>s+(v-m.mu[j])/m.sg[j]*m.w[j],0))));
 
+// أكثر نطاق ترددات رفع أو نزّل قرار الموديل
+function why(m,x){const c=x.slice(0,24).map((v,j)=>(v-m.mu[j])/m.sg[j]*m.w[j]),up=predict(m,x)>=.5,j=c.indexOf(up?Math.max(...c):Math.min(...c)),lo=Math.round(j*4000/24),hi=Math.round((j+1)*4000/24);
+return up?`أكثر إشي رفع الاحتمال: الترددات بين ${lo} و${hi} هرتز`:`أكثر إشي نزّل الاحتمال: الترددات بين ${lo} و${hi} هرتز`}
 function status(){const c=y=>data.filter(r=>r.y===y).length;
 [0,1].forEach(y=>$('p'+y).style.width=Math.min(100,c(y)*20)+'%');const left=y=>Math.max(0,5-c(y));$('fit').disabled=!!(left(0)||left(1));$('need').textContent=left(0)||left(1)?`باقي ${left(1)} تسريب و${left(0)} بدون تسريب لتقدروا تدرّبوا.`:'جاهزين للتدريب ✅';$('counts').textContent=`تسريب: ${c(1)} · بدون تسريب: ${c(0)}`;
 const by={};data.forEach(r=>{by[r.g]=by[r.g]||[0,0];by[r.g][r.y]++});$('sites').textContent='';const lab=data.filter(r=>r.lab).length;if(lab){const p=document.createElement('p');p.textContent=`ملفات المختبر: ${lab}`;$('sites').append(p)}for(const g in by){if(data.some(r=>r.g===g&&r.lab))continue;const p=document.createElement('p');p.textContent=`${g}: تسريب ${by[g][1]}، بدون ${by[g][0]}`;$('sites').append(p)}
-if(model){$('mode').textContent=`المؤشر هون من موديلك، المتدرّب على ${model.n} تسجيل. هو تقدير وما بيأكد وجود تسريب، والفنّي لازم يتأكد ميدانيًا.`;$('kind').textContent='تقدير موديلك'}else{$('mode').innerHTML=ruleText;$('kind').textContent='مؤشر الاشتباه التجريبي'}
+const am=active(),T=am.test;$('mode').textContent=isDemo()?DEMO_TEXT:`الرقم من موديل متدرّب على ${Number(am.n)} تسجيل.`+(T?` بالاختبار لقط ${Number(T.tp)} من ${Number(T.p)} تسريب، وأعطى إنذار غلط بـ ${Number(T.fa)} من ${Number(T.neg)} تسجيل سليم.`:'')+' هو تقدير، والفنّي لازم يتأكد ميدانيًا.';
+$('kind').textContent=isDemo()?'تقدير الـAI (موديل تجريبي)':'تقدير الـAI';$('export').hidden=!model;
 $('res').hidden=true}
 
 document.querySelectorAll('.tr').forEach(inp=>inp.onchange=async()=>{const g=$('site').value.trim(),files=[...inp.files],y=+inp.dataset.y;inp.value='';
@@ -291,16 +300,17 @@ $('fit').onclick=()=>{for(const y of[0,1]){const r=data.filter(d=>d.y===y);if(r.
 const bySite=[0,1].every(y=>new Set(data.filter(d=>d.y===y).map(d=>d.g)).size>1),seen=[0,0],lab=data.every(d=>d.lab),gf={},fold=data.map(d=>{if(!bySite)return seen[d.y]++%5;if(!lab)return d.g;if(!(d.g in gf))gf[d.g]=seen[d.y]++%5;return gf[d.g]});
 let tp=0,p=0,fa=0,neg=0;for(const g of new Set(fold)){const rest=data.filter((d,i)=>fold[i]!==g);if(!rest.some(d=>d.y)||!rest.some(d=>!d.y))continue;const m=train(rest);
 data.filter((d,i)=>fold[i]===g).forEach(d=>{const hit=predict(m,d.x)>=.5;if(d.y){p++;tp+=hit}else{neg++;fa+=hit}})}
-model=train(data);keep();status();
+model=train(data);model.test={tp,p,fa,neg};keep();status();
 $('result').textContent=`تدرّب الموديل. ${bySite?(lab?'بالاختبار على تجارب ما شافها من نفس الشبكة المخبرية':'بالاختبار على مواقع ما شافها'):'تنبيه: ما في موقعين لكل نوع، فالاختبار على تسجيلات من نفس المواقع ونتيجته أحسن من الواقع. بهالاختبار'}: لقط ${tp} من ${p} تسريب، وأعطى إنذار غلط بـ ${fa} من ${neg} تسجيل سليم. مع بيانات قليلة هالأرقام مش مضمونة.`};
+$('dl').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(model)],{type:'application/json'}));a.href=u;a.download='model.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
 $('wipe').onclick=e=>{const b=e.target;if(b.dataset.sure){data=[];model=null;keep();status();$('result').textContent='';b.textContent='امسح البيانات والموديل';delete b.dataset.sure}else{b.dataset.sure=1;b.textContent='اضغطوا مرة ثانية للتأكيد'}};
 function show(d,sr,name,blob){if(d.length<sr){$('msg').textContent='التسجيل قصير. سجّل ثانية على الأقل، والأفضل 10 ثواني.';$('res').hidden=true;return}
 const a=analyze(d,sr);if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('player').src=url;$('res').hidden=false;$('msg').textContent=name;
-if(model)a.score=Math.round(100*predict(model,feats(a,sr)));
+const x=feats(a,sr);a.score=Math.round(100*predict(active(),x));
 last=a.quiet?null:{s:a.score};$('save').disabled=a.quiet;
 $('score').textContent=a.quiet?'—':a.score+' / 100';$('meter').style.width=(a.quiet?0:a.score)+'%';
 $('verdict').textContent=a.quiet?'التسجيل ضعيف جدًا، أعيد التسجيل':a.score>=65?'بيستاهل فحص ميداني':a.score>=40?'مش واضح، أعيد التسجيل':'مؤشرات ضعيفة';
-$('detail').textContent=`ثبات الصوت ${Math.round(a.steady*100)}% · الطاقة بين 100 و2500 هرتز ${Math.round(a.share*100)}%`;paint(a.spec);
+$('detail').textContent=`ثبات الصوت ${Math.round(a.steady*100)}% · الطاقة بين 100 و2500 هرتز ${Math.round(a.share*100)}%`;$('why').textContent=a.quiet?'':why(active(),x);$('warn').hidden=!isDemo()||/^عيّنة مصطنعة/.test(name);paint(a.spec);
 react(a.quiet?'ما سمعت منيح، التسجيل ضعيف.':a.score>=65?'يا ساتر! هالصوت بيستاهل فحص ميداني.':a.score>=40?'مش واضحة معي، سجّلوا مرة ثانية.':'المؤشرات ضعيفة. إذا لسا شاكّين، سجّلوا مرة ثانية.',!a.quiet&&a.score>=65)}
 
 function wav(d,sr){const b=new DataView(new ArrayBuffer(44+d.length*2)),w=(o,s)=>[...s].forEach((ch,i)=>b.setUint8(o+i,ch.charCodeAt(0)));
@@ -338,11 +348,11 @@ $('form').addEventListener('submit',()=>{if($('where').value==='')react('شكر�
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.go;n=0;hush()}));
 say();
 
-let leakAt,right=0,total=0,answered,player=new Audio(),clips=[];
-function round(){player.pause();leakAt=Math.random()<.5?0:1;answered=false;clips.forEach(u=>URL.revokeObjectURL(u));clips=[0,1].map(i=>URL.createObjectURL(wav(gen(i===leakAt),16000)));$('gmsg').textContent=''}
+let leakAt,right=0,total=0,answered,player=new Audio(),clips=[],ai=[];
+function round(){player.pause();leakAt=Math.random()<.5?0:1;answered=false;clips.forEach(u=>URL.revokeObjectURL(u));ai=[];clips=[0,1].map(i=>{const d=gen(i===leakAt);ai.push(predict(active(),feats(analyze(d,16000),16000)));return URL.createObjectURL(wav(d,16000))});$('gmsg').textContent=$('gai').textContent=''}
 document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{player.pause();player.src=clips[+b.dataset.play];player.play().catch(()=>toast('ما قدرنا نشغّل الصوت'))});
 document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{if(answered){toast('اكبسوا «جولة جديدة»');return}answered=true;const ok=+b.dataset.pick===leakAt;total++;right+=ok;
-$('gmsg').textContent=ok?'✅ صح! صوت التسريب هون ثابت ما بينقطع.':'❌ لأ، التسريب بالصوت التاني: ثابت ما بينقطع.';$('gscore').textContent=`النتيجة: ${right} من ${total}`;react(ok?'برافو! أذنكم منيحة.':'ولا يهمكم، جرّبوا كمان مرة.',!ok)});
+$('gmsg').textContent=ok?'✅ صح! صوت التسريب هون ثابت ما بينقطع.':'❌ لأ، التسريب بالصوت التاني: ثابت ما بينقطع.';$('gai').textContent=`الـAI: صوت أ ${Math.round(ai[0]*100)}%، صوت ب ${Math.round(ai[1]*100)}%`;$('gscore').textContent=`النتيجة: ${right} من ${total}`;react(ok?'برافو! أذنكم منيحة.':'ولا يهمكم، جرّبوا كمان مرة.',!ok)});
 $('gnext').onclick=round;round();
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
 </script>
@@ -358,11 +368,11 @@ const EN={
 'من وين أبدأ؟':'Where to start?','درّبوا الموديل':'Train the model','ارفعوا تسجيلات معروفة':'Upload labelled recordings','افحصوا تسجيل':'Check a recording','وشوفوا المؤشر':'and see the score','رتّبوا الفحص':'Plan inspections','الأخطر أولًا':'Highest risk first',
 '🎮 لعبة: وين التسريب؟':'🎮 Game: where is the leak?','اسمعوا الصوتين واختاروا. الأصوات مولّدة للتوضيح، مش تسجيلات حقيقية.':'Listen to both sounds and choose. They are generated for illustration, not real recordings.',
 '▶ صوت أ':'▶ Sound A','▶ صوت ب':'▶ Sound B','التسريب هون':'Leak is here','جولة جديدة':'New round',
-'فحص تسجيل':'Check a recording','ارفعوا صوت أو جرّبوا عيّنة، وبيطلع رقم من 100. كل ما علي، الاشتباه أكبر.':'Upload audio or try a sample to get a score out of 100. The higher it is, the more suspicious.',
-'كيف بينحسب الرقم؟':'How is the score calculated?','المؤشر هون قاعدة حسابية بسيطة (ثبات الصوت وتركّزه بين 100 و2500 هرتز)،':'This score is a simple rule (how steady the sound is and how much sits between 100 and 2500 Hz),',
-'مش موديل ذكاء اصطناعي مدرّب':'not a trained AI model','، وما بيأكد وجود تسريب. صوت مضخة أو سيارة أو مي ماشية عادي ممكن يخدعه.':', and it does not confirm a leak. A pump, a car or normal water flow can fool it.',
+'فحص تسجيل':'Check a recording','ارفعوا صوت أو جرّبوا عيّنة، والـAI بيعطي رقم من 100. كل ما علي، الاشتباه أكبر.':'Upload audio or try a sample and the AI gives a score out of 100. The higher it is, the more suspicious.',
+'كيف بينحسب الرقم؟':'How is the score calculated?','الـAI بيقسم الصوت لـ24 نطاق تردد، وبيقارنها باللي تعلّمه من أصوات فيها تسريب وأصوات سليمة. الموديل الحالي متدرّب على أصوات مولّدة للعرض، فنتيجته على تسجيل حقيقي مش موثوقة.':'The AI splits the sound into 24 frequency bands and compares them with what it learned from leak and no-leak sounds. The current model is trained on generated demo sounds, so its result on a real recording is not reliable.',
+'تنبيه: الموديل الحالي متدرّب على أصوات مولّدة، فلا تعتمدوا هالرقم لتسجيل حقيقي.':'Note: the current model is trained on generated sounds, so do not rely on this score for a real recording.','نزّل الموديل (model.json)':'Download the model (model.json)','حطّوا الملف جنب index.html بنفس الريبو، وبيشتغل الموديل عند كل حدا بيفتح الموقع.':'Put the file next to index.html in the repo and the model works for everyone who opens the site.','تقدير الـAI (موديل تجريبي)':'AI estimate (demo model)',
 'ارفع أو سجّل صوت':'Upload or record audio','عيّنة مصطنعة: شبيهة بتسريب':'Synthetic sample: leak-like','عيّنة مصطنعة: هدوء وضجة متقطعة':'Synthetic sample: quiet with bursts',
-'مؤشر الاشتباه التجريبي':'Experimental suspicion score','تقدير موديلك':'Your model\'s estimate','أقل من 40: ضعيف':'Under 40: weak','40 إلى 64: مش واضح':'40–64: unclear','65+: افحصوا':'65+: inspect',
+'تقدير الـAI':'AI estimate','أقل من 40: ضعيف':'Under 40: weak','40 إلى 64: مش واضح':'40–64: unclear','65+: افحصوا':'65+: inspect',
 'خريطة الترددات (الزمن من اليسار لليمين، من 0 إلى 4000 هرتز)':'Spectrogram (time left to right, 0 to 4000 Hz)','مكان التسجيل':'Recording location','أضف للأولويات':'Add to priorities',
 'درّب الموديل على تسجيلاتك':'Train the model on your recordings',
 'اكتبوا اسم الموقع، وبعدين ارفعوا تسجيلاته حسب نوعها. لازم على الأقل 5 تسجيلات من كل نوع. ليكون الاختبار صادق، بدك موقعين مختلفين على الأقل لكل نوع. التسجيلات ما بتطلع من جهازك، وبينحفظ منها أرقام الترددات بس.':'Type the site name, then upload its recordings by type. You need at least 5 of each type, and at least two different sites per type for an honest test. Recordings stay on your device; only frequency numbers are saved.',
@@ -399,7 +409,9 @@ const RX=[
 [/^باقي (\d+) تسريب و(\d+) بدون تسريب لتقدروا تدرّبوا\.$/,(a,b)=>`Still needed to train: ${a} leak and ${b} no-leak.`],
 [/^ملفات المختبر: (\d+)$/,a=>`Lab files: ${a}`],
 [/^(.*): تسريب (\d+)، بدون (\d+)$/,(g,a,b)=>`${g}: leak ${a}, no leak ${b}`],
-[/^المؤشر هون من موديلك، المتدرّب على (\d+) تسجيل\./,n=>`This score comes from your model, trained on ${n} recordings. It is an estimate, not proof of a leak; a technician must confirm on site.`],
+[/^الرقم من موديل متدرّب على (\d+) تسجيل\.(?: بالاختبار لقط (\d+) من (\d+) تسريب، وأعطى إنذار غلط بـ (\d+) من (\d+) تسجيل سليم\.)? هو تقدير/,(n,a,b,c,d)=>`This score comes from a model trained on ${n} recordings.${a?` In testing it caught ${a} of ${b} leaks and raised ${c} false alarms out of ${d} no-leak recordings.`:''} It is an estimate; a technician must confirm on site.`],
+[/^أكثر إشي (رفع|نزّل) الاحتمال: الترددات بين (\d+) و(\d+) هرتز$/,(k,a,b)=>`What ${k==='رفع'?'raised':'lowered'} the score most: ${a}–${b} Hz`],
+[/^الـAI: صوت أ (\d+)%، صوت ب (\d+)%$/,(a,b)=>`AI: sound A ${a}%, sound B ${b}%`],
 [/^عم نقرأ (.*)$/,f=>`Reading ${f}`],
 [/^انضاف (\d+)(.*)$/,(a,r)=>{const m=r.match(/(?:ترفّض|ما انضاف) (\d+)/);return`Added ${a}`+(m?`, skipped ${m[1]} (duplicate, unreadable, too short or weak)`:'')+(r.includes('ما قدرنا نحفظ')?Object.values(saveFail)[0]:'')}],
 [/^ثبات الصوت (\d+)% · الطاقة بين 100 و2500 هرتز (\d+)%$/,(a,b)=>`Steadiness ${a}% · energy 100–2500 Hz ${b}%`],
